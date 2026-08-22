@@ -1,0 +1,47 @@
+# render.yaml — one-click deploy to Render.com
+# In Render: New + > Blueprint > connect this repo. Render reads this file.
+#
+# NOTE ON DATA PERSISTENCE (important):
+#   Free tier has NO persistent disk, so the SQLite DB + uploaded files reset
+#   when the service restarts (roughly daily, or on each deploy). To keep data
+#   forever, upgrade this web service to "Starter" (~$7/mo) and uncomment the
+#   `disk:` block below — DATA_DIR already points at the mount path.
+services:
+  - type: web
+    name: dispatch-hub
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+    # --- Uncomment on a paid plan to persist data ---
+    # disk:
+    #   name: dispatch-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: ./data        # change to /var/data if you enable the disk above
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false          # set your own in the Render dashboard
+      - key: DISPATCHER_PASSWORD
+        sync: false
+      - key: APP_BASE_URL
+        sync: false          # e.g. https://dispatch-hub.onrender.com
+      # Optional integrations (leave blank to run in demo mode):
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false          # https://YOUR-APP.onrender.com/auth/google/callback
+      - key: DAT_USERNAME
+        sync: false
+      - key: DAT_PASSWORD
+        sync: false
+      - key: DAT_API_TOKEN
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
